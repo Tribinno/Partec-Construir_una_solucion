@@ -1,0 +1,105 @@
+import sqlite3
+
+# 1. CONEXION Y CREACION DE LA TABLA
+
+conexion = sqlite3.connect("feria.db")
+cursor = conexion.cursor()
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS intentos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    jugador TEXT NOT NULL,
+    puntos INTEGER NOT NULL
+)
+""")
+
+conexion.commit()
+
+# 2. MENU PRINCIPAL
+
+
+while True:
+
+    print("\n===== FERIA ESCOLAR =====")
+    print("1. Registrar un intento")
+    print("2. Ver todos los intentos")
+    print("3. Consultar el total de intentos")
+    print("4. Salir")
+
+    opcion = input("Elegí una opción: ")
+
+# 3. REGISTRAR UN INTENTO
+
+    if opcion == "1":
+
+        jugador = input("Ingresá el nombre del jugador: ")
+        puntos = int(input("Ingresá el puntaje (0 a 10): "))
+
+        if puntos >= 0 and puntos <= 10:
+
+            cursor.execute(
+                "INSERT INTO intentos (jugador, puntos) VALUES (?, ?)",
+                (jugador, puntos)
+            )
+
+            conexion.commit()
+
+            if puntos >= 6:
+                print("¡Desafío superado!")
+            else:
+                print("Seguí practicando")
+
+        else:
+            print("Error: el puntaje debe estar entre 0 y 10.")
+            print("El intento no fue guardado.")
+
+# 4. VER TODOS LOS INTENTOS
+
+
+    elif opcion == "2":
+
+        cursor.execute("SELECT * FROM intentos")
+
+        registros = cursor.fetchall()
+
+        print("\n===== LISTADO DE INTENTOS =====")
+
+        if len(registros) == 0:
+            print("Todavía no hay intentos registrados.")
+
+        else:
+            for registro in registros:
+                print(
+                    "ID:", registro[0],
+                    "| Jugador:", registro[1],
+                    "| Puntos:", registro[2]
+                )
+
+    # 5. CONSULTAR TOTAL DE INTENTOS
+
+    elif opcion == "3":
+
+        cursor.execute("SELECT COUNT(*) FROM intentos")
+
+        total = cursor.fetchone()[0]
+
+        print("Total de intentos registrados:", total)
+
+# 6. SALIR
+
+    elif opcion == "4":
+
+        print("Cerrando el programa...")
+        break
+
+# 7. OPCION INVALIDA
+
+
+    else:
+        print("Opción no válida. Volvé a intentarlo.")
+
+# 8. CERRAR LA CONEXION
+
+conexion.close()
+
+print("Conexión cerrada correctamente.")
